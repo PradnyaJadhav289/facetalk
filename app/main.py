@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.config import settings
 from app.database import check_database
+from app.routers import auth, users
 
 
 app = FastAPI(
@@ -10,6 +11,11 @@ app = FastAPI(
     description="AI-Powered Assistive Communication System",
     version="1.0.0"
 )
+
+
+# Authentication APIs
+app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.get("/")
