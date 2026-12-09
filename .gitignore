@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+
+# React
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+
+# Testing
+.coverage

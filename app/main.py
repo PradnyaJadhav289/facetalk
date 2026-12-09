@@ -1,0 +1,45 @@
+
+from fastapi import FastAPI, HTTPException
+
+from app.config import settings
+from app.database import check_database
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    description="AI-Powered Assistive Communication System",
+    version="1.0.0"
+)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to FaceType API",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "application": "FaceType",
+        "status": "healthy"
+    }
+
+
+@app.get("/db-health")
+def database_health():
+    try:
+        check_database()
+
+        return {
+            "database": "PostgreSQL",
+            "status": "connected"
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed"
+        )
