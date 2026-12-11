@@ -8,6 +8,18 @@ from app.config import settings
 from app.database import Base
 from app.models import User, RefreshSession
 
+from app.database import Base
+
+from app.models import (
+    User,
+    RefreshSession,
+    AccessibilityProfile,
+    CalibrationSession,
+    GestureThreshold
+)
+
+target_metadata = Base.metadata
+
 
 config = context.config
 
@@ -38,8 +50,12 @@ def run_migrations_offline():
 
 
 def run_migrations_online():
+    configuration = config.get_section(config.config_ini_section)
+    if configuration is None:
+        raise RuntimeError("Alembic configuration section is unavailable")
+
     connectable = engine_from_config(
-        config.get_section(config.config_ini_section),
+        configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool
     )
