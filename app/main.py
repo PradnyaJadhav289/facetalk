@@ -5,6 +5,8 @@ from app.config import settings
 from app.database import check_database
 from app.routers import auth, users
 
+from app.routers import profiles, calibration
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,6 +19,8 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(users.router)
 
+app.include_router(profiles.router)
+app.include_router(calibration.router)
 
 @app.get("/")
 def home():
