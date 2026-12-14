@@ -12,9 +12,11 @@ class GestureDetector:
         self.head_threshold = head_threshold
 
         self.neutral_nose_x = None
+        self.neutral_nose_y = None
 
-    def set_neutral_position(self, nose_x):
-        self.neutral_nose_x = nose_x
+    def set_neutral_position(self, nose_x, nose_y):
+             self.neutral_nose_x = nose_x
+             self.neutral_nose_y = nose_y
 
     def detect(self, metrics):
 
@@ -25,6 +27,7 @@ class GestureDetector:
         right_ear = metrics["right_ear"]
         mouth_ratio = metrics["mouth_ratio"]
         nose_x = metrics["nose_x"]
+        nose_y = metrics["nose_y"]
 
         # Mouth opening
         if mouth_ratio > self.mouth_threshold:
@@ -38,14 +41,25 @@ class GestureDetector:
             return "blink"
 
         # Head movement
-        if self.neutral_nose_x is not None:
+        if self.neutral_nose_x is not None and self.neutral_nose_y is not None:
 
-            difference = nose_x - self.neutral_nose_x
+            print("nose_x:", repr(nose_x), type(nose_x))
+            print("neutral_nose_x:", repr(self.neutral_nose_x), type(self.neutral_nose_x))
+            print("nose_y:", repr(nose_y), type(nose_y))
+            print("neutral_nose_y:", repr(self.neutral_nose_y), type(self.neutral_nose_y))
 
-            if difference > self.head_threshold:
+            difference_x = nose_x - self.neutral_nose_x
+            difference_y = nose_y - self.neutral_nose_y
+
+            if difference_x > self.head_threshold:
                 return "head_right"
 
-            if difference < -self.head_threshold:
+            if difference_x < -self.head_threshold:
                 return "head_left"
 
+            if difference_y < -self.head_threshold:
+               return "head_up"
+
+            if difference_y > self.head_threshold:
+                return "head_down"
         return "neutral"

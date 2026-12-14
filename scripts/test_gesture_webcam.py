@@ -6,6 +6,7 @@ from pathlib import Path
 from app.ai.landmark_detector import LandmarkDetector
 from app.ai.gesture_detector import GestureDetector
 from app.ai.gesture_smoother import GestureSmoother
+from app.ai.gesture_classifier import GestureClassifier
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -25,6 +26,11 @@ if MODEL_PATH is None:
 
 
 def main():
+
+    landmark_detector = LandmarkDetector(MODEL_PATH)
+    gesture_detector = GestureDetector()
+    smoother = GestureSmoother()
+    classifier = GestureClassifier()
 
     landmark_detector = LandmarkDetector(MODEL_PATH)
     gesture_detector = GestureDetector()
@@ -64,6 +70,7 @@ def main():
             raw_gesture = "no_face"
             final_gesture = None
             metrics = None
+            keyboard_action = None
 
             if results.face_landmarks:
 
@@ -89,10 +96,8 @@ def main():
                             neutral_samples_y
                         )
 
-                        gesture_detector.set_neutral_position(
-                            neutral_x,
-                            neutral_y
-                        )
+                        
+                        gesture_detector.set_neutral_position(neutral_x, neutral_y)
 
                         neutral_ready = True
 
@@ -102,6 +107,11 @@ def main():
                 raw_gesture = gesture_detector.detect(metrics)
 
                 final_gesture = smoother.smooth(raw_gesture)
+                keyboard_action = (
+                    classifier.classify(final_gesture)
+                    if final_gesture is not None
+                    else None
+                )
 
                 # Draw facial landmarks
                 height, width, _ = frame.shape
@@ -153,7 +163,7 @@ def main():
             else:
 
                 raw_gesture = gesture_detector.detect(None)
-                smoother.reset()
+                smoother.reset(clear_cooldown=False)
 
             # Display gesture information
             cv2.putText(
@@ -168,13 +178,13 @@ def main():
 
             cv2.putText(
                 frame,
-                f"Output: {final_gesture or 'Waiting'}",
+                f"Action: {keyboard_action or 'Waiting'}",
                 (20, 70),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
                 (0, 255, 0),
                 2
-            )
+        )
 
             cv2.imshow("FaceType Gesture Testing", frame)
 
