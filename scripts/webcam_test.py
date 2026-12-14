@@ -108,6 +108,7 @@ def main():
                 )
 
             else:
+                gesture_detector.detect(None)
                 smoother.reset()
 
                 cv2.putText(
