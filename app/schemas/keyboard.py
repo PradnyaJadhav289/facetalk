@@ -33,4 +33,5 @@ class GestureDetectionRequest(BaseModel):
 
 class GestureDetectionResponse(BaseModel):
     detected_gesture: str
+    smoothed_gesture: str | None = None
     keyboard_action: str

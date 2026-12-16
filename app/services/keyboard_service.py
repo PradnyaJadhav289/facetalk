@@ -90,5 +90,9 @@ def stop_keyboard_session(
 
     db.commit()
     db.refresh(session)
+    # Clean up the session's gesture processor.
+    from app.services.gesture_service import session_processors
 
+    session_processors.pop(session_id, None)
+    print(f"Session {session_id} processor removed")
     return session

@@ -11,6 +11,15 @@ from app.schemas.keyboard import (
 from app.services.auth_service import get_current_user
 from app.services import keyboard_service
 
+from app.schemas.keyboard import (
+    KeyboardSessionStart,
+    KeyboardSessionResponse,
+    GestureDetectionRequest,
+    GestureDetectionResponse
+)
+
+from app.services.gesture_service import process_gesture
+
 
 router = APIRouter(
     prefix="/keyboard",
@@ -34,6 +43,25 @@ def start_session(
         data.profile_id
     )
 
+
+
+
+@router.post(
+    "/{session_id}/detect",
+    response_model=GestureDetectionResponse
+)
+def detect_gesture(
+    session_id: int,
+    data: GestureDetectionRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    return process_gesture(
+        db=db,
+        user_id=user.id,
+        session_id=session_id,
+        metrics=data.metrics.model_dump()
+    )
 
 @router.post(
     "/{session_id}/stop",
