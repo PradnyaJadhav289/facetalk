@@ -5,9 +5,11 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
-    String
+    String,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import JSON
 
 from app.database import Base
 
@@ -38,6 +40,12 @@ class KeyboardSession(Base):
         String(20),
         default="active",
         nullable=False
+    )
+
+    # Live neutral calibration for this keyboard session
+    runtime_baseline: Mapped[dict | None] = mapped_column(
+        JSON().with_variant(JSONB, "postgresql"),
+        nullable=True
     )
 
     started_at: Mapped[datetime] = mapped_column(

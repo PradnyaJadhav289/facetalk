@@ -6,18 +6,12 @@ from app.database import get_db
 from app.models import User
 from app.schemas.keyboard import (
     KeyboardSessionStart,
-    KeyboardSessionResponse
-)
-from app.services.auth_service import get_current_user
-from app.services import keyboard_service
-
-from app.schemas.keyboard import (
-    KeyboardSessionStart,
     KeyboardSessionResponse,
     GestureDetectionRequest,
     GestureDetectionResponse
 )
-
+from app.services.auth_service import get_current_user
+from app.services import keyboard_service
 from app.services.gesture_service import process_gesture
 
 
@@ -38,12 +32,10 @@ def start_session(
     user: User = Depends(get_current_user)
 ):
     return keyboard_service.start_keyboard_session(
-        db,
-        user.id,
-        data.profile_id
+        db=db,
+        user_id=user.id,
+        profile_id=data.profile_id
     )
-
-
 
 
 @router.post(
@@ -60,8 +52,14 @@ def detect_gesture(
         db=db,
         user_id=user.id,
         session_id=session_id,
-        metrics=data.metrics.model_dump()
+        metrics=(
+            data.metrics.model_dump()
+            if data.metrics is not None
+            else None
+        ),
+        sample_id=data.sample_id
     )
+
 
 @router.post(
     "/{session_id}/stop",
@@ -73,7 +71,7 @@ def stop_session(
     user: User = Depends(get_current_user)
 ):
     return keyboard_service.stop_keyboard_session(
-        db,
-        user.id,
-        session_id
+        db=db,
+        user_id=user.id,
+        session_id=session_id
     )
