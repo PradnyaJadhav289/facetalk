@@ -1,16 +1,30 @@
+
 import pytest
 
 from app.ai.gesture_classifier import GestureClassifier
 
 
+@pytest.fixture
+def classifier():
+    return GestureClassifier()
+
+
 @pytest.mark.parametrize(
-    ("gesture", "action"),
+    "gesture, expected_action",
     [
+        ("blink", "SELECT"),
+        ("mouth_open", "SPACE"),
+        ("head_left", "MOVE_LEFT"),
+        ("head_right", "MOVE_RIGHT"),
         ("head_up", "MOVE_UP"),
         ("head_down", "MOVE_DOWN"),
+        ("neutral", "NONE"),
+        ("no_face", "NONE"),
+        (None, "NONE"),
+        ("unknown_gesture", "NONE"),
     ],
 )
-def test_vertical_head_gestures_map_to_movement_actions(gesture, action):
-    result = GestureClassifier().classify(gesture)
+def test_gesture_classification(classifier, gesture, expected_action):
+    result = classifier.classify(gesture)
 
-    assert result == {"gesture": gesture, "action": action}
+    assert result == expected_action

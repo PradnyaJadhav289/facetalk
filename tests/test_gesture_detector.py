@@ -77,7 +77,7 @@ def test_one_eye_closed_does_not_trigger_blink():
 
 def test_head_right():
     detector = GestureDetector()
-    detector.set_neutral_position(0.50, 0.50)
+    detector.set_neutral_position(0.50,0.50)
 
     assert detector.detect(
         make_metrics(nose_x=0.60)
@@ -95,7 +95,7 @@ def test_head_right_with_horizontal_only_baseline():
 
 def test_head_left():
     detector = GestureDetector()
-    detector.set_neutral_position(0.50, 0.50)
+    detector.set_neutral_position(0.50,0.50)
 
     assert detector.detect(
         make_metrics(nose_x=0.40)
@@ -113,7 +113,7 @@ def test_head_down():
 
 def test_head_up():
     detector = GestureDetector()
-    detector.set_neutral_position(0.50, 0.50)
+    detector.set_neutral_position(0.50,0.50)
 
     assert detector.detect(
         make_metrics(nose_y=0.40)

@@ -20,12 +20,9 @@ class GestureDetector:
         self.neutral_nose_x = None
         self.neutral_nose_y = None
 
-        self.closed_eye_frames = 0
-        self.blink_emitted = False
-
-    def set_neutral_position(self, nose_x, nose_y=None):
-        self.neutral_nose_x = nose_x
-        self.neutral_nose_y = nose_y
+    def set_neutral_position(self, nose_x, nose_y):
+             self.neutral_nose_x = nose_x
+             self.neutral_nose_y = nose_y
 
     def detect(self, metrics):
 
@@ -60,21 +57,16 @@ class GestureDetector:
             self.closed_eye_frames = 0
             self.blink_emitted = False
 
-        # 2. Mouth opening with hysteresis
-        if not self.mouth_is_open:
-            if mouth_ratio > self.mouth_threshold:
-                self.mouth_is_open = True
-        else:
-            if mouth_ratio < self.mouth_close_threshold:
-                self.mouth_is_open = False
+        # Head movement
+        if self.neutral_nose_x is not None and self.neutral_nose_y is not None:
 
-        if self.mouth_is_open:
-            return "mouth_open"
-
-        # 3. Head movement detection
-        if self.neutral_nose_x is not None:
+            print("nose_x:", repr(nose_x), type(nose_x))
+            print("neutral_nose_x:", repr(self.neutral_nose_x), type(self.neutral_nose_x))
+            print("nose_y:", repr(nose_y), type(nose_y))
+            print("neutral_nose_y:", repr(self.neutral_nose_y), type(self.neutral_nose_y))
 
             difference_x = nose_x - self.neutral_nose_x
+            difference_y = nose_y - self.neutral_nose_y
 
             if difference_x > self.head_threshold:
                 return "head_right"
@@ -82,15 +74,11 @@ class GestureDetector:
             if difference_x < -self.head_threshold:
                 return "head_left"
 
-        if self.neutral_nose_y is not None:
-            difference_y = nose_y - self.neutral_nose_y
+            if difference_y < -self.head_threshold:
+               return "head_up"
 
             if difference_y > self.head_threshold:
                 return "head_down"
-
-            if difference_y < -self.head_threshold:
-                return "head_up"
-
         return "neutral"
 
     def reset_blink(self):
