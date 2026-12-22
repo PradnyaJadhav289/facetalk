@@ -1,35 +1,46 @@
-
 from app.ai.gesture_smoother import GestureSmoother
 
 
-def test_gesture_requires_stable_frames():
-    smoother = GestureSmoother(
-        window_size=3,
-        min_frames=3
-    )
+def test_blink_is_emitted_immediately():
+    smoother = GestureSmoother()
+
+    assert smoother.smooth("blink") == "blink"
+
+
+def test_blink_is_not_repeated_by_closed_eye_frames():
+    smoother = GestureSmoother()
+
+    assert smoother.smooth("blink") == "blink"
+    assert smoother.smooth("neutral") is None
+
+
+def test_mouth_open_requires_three_frames():
+    smoother = GestureSmoother()
 
     assert smoother.smooth("mouth_open") is None
     assert smoother.smooth("mouth_open") is None
+    assert smoother.smooth("mouth_open") == "mouth_open"
+
+def test_same_gesture_is_not_repeated():
+    smoother = GestureSmoother()
+
+    smoother.smooth("mouth_open")
+    smoother.smooth("mouth_open")
 
     assert smoother.smooth("mouth_open") == "mouth_open"
 
+    result = None
 
-def test_same_gesture_not_repeated():
-    smoother = GestureSmoother(
-        window_size=3,
-        min_frames=3
-    )
+    for _ in range(5):
+        result = smoother.smooth("mouth_open")
 
-    for _ in range(3):
-        smoother.smooth("blink")
-
-    assert smoother.smooth("blink") is None
+    assert result is None
 
 
 def test_reset():
     smoother = GestureSmoother()
 
-    smoother.smooth("blink")
+    smoother.smooth("mouth_open")
     smoother.reset()
 
     assert smoother.last_emitted == "neutral"

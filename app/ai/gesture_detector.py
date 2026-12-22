@@ -15,6 +15,10 @@ class GestureDetector:
         self.blink_threshold = blink_threshold
         self.mouth_threshold = mouth_threshold
         self.head_threshold = head_threshold
+        self.blink_consecutive_frames = blink_consecutive_frames
+        self.mouth_close_threshold = mouth_close_threshold
+
+        self.mouth_is_open = False
 
         self.neutral_nose_x = None
         self.neutral_nose_y = None
@@ -81,6 +85,8 @@ class GestureDetector:
     def detect(self, metrics):
 
         if metrics is None:
+            self.reset_blink()
+            self.mouth_is_open = False
             return "no_face"
 
         left_ear = metrics["left_ear"]
