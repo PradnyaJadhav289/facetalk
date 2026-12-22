@@ -74,7 +74,7 @@ def test_complete_calibration(client):
             "quality_score": 92.5,
             "gestures": [
                 {
-                    "gesture_name": "blink_left",
+                    "gesture_name": "blink",
                     "threshold_value": 0.19,
                     "sensitivity": 1.0
                 },

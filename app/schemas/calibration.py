@@ -9,9 +9,7 @@ from pydantic import (
 
 
 ALLOWED_GESTURES = {
-    "blink_left",
-    "blink_right",
-    "double_blink",
+    "blink",
     "mouth_open",
     "eyebrow_raise",
     "head_left",

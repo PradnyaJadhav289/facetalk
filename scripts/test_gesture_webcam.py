@@ -2,6 +2,8 @@
 import cv2
 import time
 from pathlib import Path
+from app.database import SessionLocal
+from app.services.gesture_calibration_service import load_gesture_detector
 
 from app.ai.landmark_detector import LandmarkDetector
 from app.ai.gesture_detector import GestureDetector
@@ -28,12 +30,33 @@ if MODEL_PATH is None:
 def main():
 
     landmark_detector = LandmarkDetector(MODEL_PATH)
-    gesture_detector = GestureDetector()
     smoother = GestureSmoother()
+
     classifier = GestureClassifier()
+    
+        # Get user and profile IDs
+    user_id = int(input("Enter User ID: "))
+    profile_id = int(input("Enter Active Profile ID: "))
+
+# Load personalized calibration from database
+    with SessionLocal() as db:
+        gesture_detector = load_gesture_detector(
+            db=db,
+            user_id=user_id,
+            profile_id=profile_id
+        )
+    
+    print("\nPersonalized Calibration Loaded")
+    print("Blink threshold:", gesture_detector.blink_threshold)
+    print("Mouth threshold:", gesture_detector.mouth_threshold)
+    print("Head threshold:", gesture_detector.head_threshold)
+
+    print("Blink sensitivity:", gesture_detector.blink_sensitivity)
+    print("Mouth sensitivity:", gesture_detector.mouth_sensitivity)
+    print("Head sensitivity:", gesture_detector.head_sensitivity)
+
 
     landmark_detector = LandmarkDetector(MODEL_PATH)
-    gesture_detector = GestureDetector()
     smoother = GestureSmoother()
 
     camera = cv2.VideoCapture(0, cv2.CAP_DSHOW)
