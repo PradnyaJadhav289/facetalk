@@ -6,6 +6,7 @@ from app.database import check_database
 from app.routers import auth, users
 
 from app.routers import profiles, calibration
+from app.routers import keyboard
 
 
 app = FastAPI(
@@ -19,8 +20,12 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(users.router)
 
+#profile and calibration APIs
 app.include_router(profiles.router)
 app.include_router(calibration.router)
+
+#keyboard APIs
+app.include_router(keyboard.router)
 
 @app.get("/")
 def home():
