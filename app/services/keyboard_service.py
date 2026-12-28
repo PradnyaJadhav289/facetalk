@@ -6,6 +6,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import AccessibilityProfile, KeyboardSession
+from app.services.virtual_keyboard_service import (
+    create_initial_keyboard_state
+)
 
 
 def start_keyboard_session(
@@ -51,7 +54,8 @@ def start_keyboard_session(
     session = KeyboardSession(
         user_id=user_id,
         profile_id=profile_id,
-        status="active"
+        status="active",
+        keyboard_state=create_initial_keyboard_state()
     )
 
     db.add(session)

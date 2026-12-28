@@ -48,6 +48,12 @@ class KeyboardSession(Base):
         nullable=True
     )
 
+    # Virtual keyboard state belongs to this keyboard session.
+    keyboard_state: Mapped[dict | None] = mapped_column(
+        JSON().with_variant(JSONB, "postgresql"),
+        nullable=True
+    )
+
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
