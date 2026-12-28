@@ -1,5 +1,6 @@
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -41,3 +42,39 @@ class GestureDetectionResponse(BaseModel):
     keyboard_action: str
     last_smoothed_gesture: str
     last_action: str
+
+
+KeyboardAction = Literal[
+    "MOVE_LEFT",
+    "MOVE_RIGHT",
+    "MOVE_UP",
+    "MOVE_DOWN",
+    "SELECT",
+    "SPACE",
+    "BACKSPACE",
+    "CLEAR"
+]
+
+
+class KeyboardActionRequest(BaseModel):
+    action: KeyboardAction
+
+
+class KeyboardLayoutResponse(BaseModel):
+    session_id: int
+    layout: list[list[str]]
+
+
+class KeyboardStateResponse(BaseModel):
+    session_id: int
+    layout: list[list[str]]
+    current_row: int
+    current_column: int
+    highlighted_character: str
+    selected_text: str
+    session_status: str
+
+
+class KeyboardSentenceResponse(BaseModel):
+    session_id: int
+    sentence: str
