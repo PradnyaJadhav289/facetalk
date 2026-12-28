@@ -10,6 +10,7 @@ from app.models import KeyboardSession, GestureHistory
 from app.ai.gesture_classifier import GestureClassifier
 from app.ai.gesture_smoother import GestureSmoother
 from app.services.gesture_calibration_service import load_gesture_detector
+from app.services import virtual_keyboard_service
 
 
 # One processor per active keyboard session
@@ -252,6 +253,16 @@ def process_gesture(
 
     # Trigger keyboard action only for a new gesture event
     keyboard_action = classifier.classify(gesture_event)
+
+    # Apply only newly emitted actions. The smoother returns no event while
+    # a gesture is held, preventing repeated character insertion.
+    if keyboard_action != "NONE":
+        virtual_keyboard_service.process_keyboard_action(
+            db=db,
+            user_id=user_id,
+            session_id=session_id,
+            action=keyboard_action
+        )
 
     # 9. Keep the terminal and webcam display on the same response state.
 
