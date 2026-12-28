@@ -240,14 +240,18 @@ def process_gesture(
         print("Saved to PostgreSQL successfully!")
         print("Head threshold:", detector.head_threshold)
         print("Head sensitivity:", detector.head_sensitivity)
-    # 6. Detect raw gesture
+
+    # Detect the raw gesture
     detected_gesture = detector.detect(metrics)
 
-    # 7. Smooth gesture
-    smoothed_gesture = smoother.smooth(detected_gesture)
+    # Get a new gesture event (only once per confirmed gesture)
+    gesture_event = smoother.smooth(detected_gesture)
 
-    # 8. Convert gesture into keyboard action
-    keyboard_action = classifier.classify(smoothed_gesture)
+    # Get the current stable gesture for display
+    smoothed_gesture = smoother.current_gesture
+
+    # Trigger keyboard action only for a new gesture event
+    keyboard_action = classifier.classify(gesture_event)
 
     # 9. Keep the terminal and webcam display on the same response state.
 
