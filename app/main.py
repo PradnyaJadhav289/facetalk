@@ -6,7 +6,7 @@ from app.database import check_database
 from app.routers import auth, users
 
 from app.routers import profiles, calibration
-from app.routers import keyboard
+from app.routers import keyboard, speech
 
 
 app = FastAPI(
@@ -26,6 +26,9 @@ app.include_router(calibration.router)
 
 #keyboard APIs
 app.include_router(keyboard.router)
+
+# Offline text-to-speech APIs
+app.include_router(speech.router)
 
 @app.get("/")
 def home():
