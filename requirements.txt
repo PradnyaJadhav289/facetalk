@@ -8,5 +8,6 @@ pwdlib[argon2]
 PyJWT
 alembic
 email-validator
+pyttsx3>=2.90
 pytest
 httpx
